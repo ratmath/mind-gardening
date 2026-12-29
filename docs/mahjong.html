@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name="apple-mobile-web-app-capable" content=yes><title>Garden Pairs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#247668,#104f49 65%,#073b38);color:#fffae9;font:500 clamp(17px,2.3vw,22px) system-ui;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;isolation:isolate;user-select:none;-webkit-user-select:none}
+header,footer,section,button,h1{display:flex;align-items:center;justify-content:center;gap:12px}header{width:min(95%,1120px);padding:16px 0;border-bottom:1px solid #ffecc44a}
+h1{font:normal clamp(25px,4vw,44px) Georgia;margin:0 auto 0 0;letter-spacing:-1px}h1 svg{width:1.25em}
+button{font:inherit;font-weight:600;border:1px solid #ffffff66;color:inherit;background:#093b3780;border-radius:30px;min-height:48px;padding:10px 20px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button svg{width:1.2em;height:1.2em;flex:none}button:active{filter:brightness(.88)}button:disabled{opacity:.58;cursor:default}
+.gold{background:#ffdb88;color:#233d32;border-color:#ffe6ae}
+section{margin:auto 0;padding:14px 0;font-weight:600}
+progress{width:clamp(100px,18vw,220px);height:11px;border:0;border-radius:10px;overflow:hidden;background:#052f31;appearance:none;-webkit-appearance:none}
+progress::-webkit-progress-bar{background:#052f31}progress::-webkit-progress-value{background:#ffdb88}
+#board{--w:min(15.4vw,calc((100vh - 300px)/5),150px);--w:min(15.4vw,calc((100dvh - 300px)/5),150px);position:relative;width:calc(var(--w)*6);height:calc(var(--w)*5);margin:7px 0 10px}
+.tile{position:absolute;width:15.9%;height:23.8%;padding:0;min-height:0;border:2px solid #fffcf2;background:linear-gradient(145deg,#fffef6,#f7eccf);border-radius:12%;box-shadow:0 4px #d4b888,0 7px #9d8058,1px 10px 6px #001d2180;transition:transform .12s}
+.tile svg{height:88%;width:88%;pointer-events:none}
+.blocked{background:#cfccb5;border-color:#d5d1bc}.blocked svg{opacity:.76}
+.pick,.hint{background:#fff1a7;border-color:#fff;outline:4px solid #ffbf38;transform:translateY(-5px);z-index:5}
+.hint{outline-color:#95ffdf;background:#c8ffeb}
+#msg{margin:auto 10px;text-align:center;padding:13px 0;min-height:54px}
+footer{padding:0 0 19px;gap:clamp(8px,2vw,30px)}footer button{background:#fff6df;color:#134b43;padding:13px clamp(16px,3vw,44px);box-shadow:0 4px #cab58c,0 7px 8px #002c29}
+dialog{background:#fff8e7;color:#134b43;border:none;border-radius:24px;width:min(90%,480px);padding:28px;font-size:20px;line-height:1.45}dialog::backdrop{background:#002825bc}dialog button{background:#14554e;color:white;width:100%;margin:14px 0 0}h2{margin:0;font:34px Georgia}
+.vine{position:fixed;width:min(29vw,390px);z-index:-1;left:0;bottom:0;opacity:.18;pointer-events:none}.right{top:0;left:auto;right:0;transform:rotate(180deg)}
+@media(max-width:650px){header,footer,button,h1{gap:6px}button{padding:8px 11px}header button svg,h1 svg{display:none}footer button{font-size:16px;padding:9px}header{font-size:15px}.tile{border-width:1px;box-shadow:0 2px #cfb381,0 4px #8b7445,0 6px 4px #00262780}}
+@media(max-height:550px){#board{--w: max(48px,min(13vw,calc((100dvh - 200px)/5)))}section,header,#msg{padding:4px 0}#msg{min-height:32px}}
+header{padding:9px 0}h1{font-size:clamp(23px,3.5vw,36px)}
+section{padding:7px 0;flex-wrap:wrap;font-size:clamp(16px,2vw,20px)}
+#layout{color:#ffda88}
+#board{width:calc(var(--unit)*var(--cols));height:calc(var(--unit)*var(--rows)*1.12);margin:6px auto 8px}
+.tile{left:calc(var(--x)*var(--unit));top:calc(var(--y)*var(--unit)*1.12);width:calc(var(--unit)*.962);height:calc(var(--unit)*1.065);border-width:1px;box-shadow:0 2px #dfc28c,0 4px #977548,1px 6px 4px #00221ccd;z-index:var(--level)}
+.tile svg{width:83%;height:83%}
+.upper{box-shadow:0 2px #d9bb88,0 5px #986c3c,2px 7px 6px 2px #001e1aaa}
+.blocked{background:#d4cfbb;border-color:#ece6d0}
+.back{background:repeating-linear-gradient(45deg,#235487 0 4px,#35699a 4px 7px);border:3px solid #ffefd2;color:#fff1c9}
+.back svg{width:64%}
+.hint,.pick{transform:none;outline-offset:-3px;outline-width:4px}
+.pick{box-shadow:0 0 0 3px #ffab28,0 5px 5px #432}
+#msg{padding:8px 0;min-height:40px;font-size:clamp(16px,2vw,20px)}
+footer{padding-bottom:13px}footer button{padding-block:10px}
+dialog{width:min(94%,560px);padding:22px}dialog p{margin:10px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.options button{border-radius:15px;flex-direction:column;gap:1px;margin:0;padding:10px 4px;font-size:19px}
+.options svg{width:100%;height:72px}
+small{font-weight:500;font-size:16px}
+label{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:18px}
+input{height:25px;width:25px;accent-color:#14554e}
+@media(max-width:650px){progress{display:none}section{gap:8px}.tile{box-shadow:0 2px #ac9163,1px 3px 2px #001e1aaa}.options svg{height:46px}}
+@media(max-height:680px){header,section,#msg{padding:3px 0}#msg{min-height:29px}footer button{padding-block:6px}}
+@media(max-width:600px){h1{display:none}header a{margin-right:auto}}</style>
+<svg width="0" height="0" style="position:absolute"><defs><g id="vine" fill="#a9d392"><path d="M-8 480Q140 260 50 3M39 385Q110 215 277 180M-5 454Q115 345 301 368" fill="none" stroke="#aed290" stroke-width="5"/>
+<path id="leaf" d="M0 0Q-29 -52 8 -104Q35 -56 0 0"/><use href="#leaf" transform="translate(71 120) rotate(35)"/><use href="#leaf" transform="translate(75 170) rotate(-43)"/><use href="#leaf" transform="translate(75 222) rotate(35)"/><use href="#leaf" transform="translate(66 277) rotate(-42)"/><use href="#leaf" transform="translate(154 228) rotate(22)"/><use href="#leaf" transform="translate(170 220) rotate(98)"/><use href="#leaf" transform="translate(100 287) rotate(92)"/><use href="#leaf" transform="translate(205 368) rotate(50)"/><use href="#leaf" transform="translate(153 374) rotate(130)"/><use href="#leaf" transform="translate(86 400) rotate(145)"/></g></defs></svg>
+<svg class="vine" viewBox="0 0 310 470"><use href="#vine"/></svg><svg class="vine right" viewBox="0 0 310 470"><use href="#vine"/></svg>
+<header><a href="index.html" style="color:inherit;text-decoration:none;font-weight:600;padding:10px 0">‹ Games</a><h1 id="title">Garden Pairs</h1><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2v2"/></svg>Help</button><button class="gold" id="fresh">New game</button></header>
+<section><span id="layout"></span><span id="count"></span><progress aria-label="Pairs matched"></progress></section>
+<main id="board" aria-label="Tiles"></main>
+<div role=status id="msg"></div>
+<footer><button id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM9 21h6"/></svg>Hint</button>
+<button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 3 3 9l6 6M4 9h10q8 0 7 11"/></svg>Undo</button>
+<button id="shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6C11 6 13 18 21 18m-4-4 4 4-4 4M2 18q4 0 7-4m5-5q3-3 7-3m-4-4 4 4-4 4"/></svg>Shuffle</button></footer>
+<dialog></dialog>
+<script>
+const $=s=>document.querySelector(s), dialog=$('dialog')
+const flower=(n,c,m,r=12)=>Array.from({length:n},(_,i)=>'<ellipse transform="rotate('+360*i/n+' 50 50)" cx="50" cy="28" rx="'+r+'" ry="21" fill="'+c+'"/>').join('')+'<circle cx="50" cy="50" r="16" fill="'+m+'"/>'
+const stem='<path d="M50 87V36" stroke="#317742" stroke-width="6"/><path fill="#278054" d="M50 90Q19 87 12 54Q41 56 50 90M50 85Q55 53 88 48Q82 80 50 85"/>'
+const art={
+Blossom:flower(5,'#d43860','#ffbe32',18),
+Orange:'<circle cx="48" cy="58" r="35" fill="#ed7908"/><path fill="#267443" d="M44 27Q54 -2 88 10Q74 35 44 27"/><path d="M24 56Q24 45 36 39" stroke="#ffce54" fill="none" stroke-width="7" stroke-linecap="round"/>',
+Butterfly:'<path fill="#3667b3" d="M50 45Q4 -16 8 33Q10 53 27 56Q6 89 35 86Q47 83 50 64Q60 98 78 84Q91 75 73 56Q98 49 91 16Q83 5 50 45"/><path d="M50 70V40L39 23M50 40L61 23" stroke="#172f58" stroke-width="5" stroke-linecap="round"/><g fill="#a5e6f2"><circle cx="26" cy="38" r="8"/><circle cx="74" cy="38" r="8"/><circle cx="33" cy="69" r="6"/><circle cx="67" cy="69" r="6"/></g>',
+Tulip:stem+'<path fill="#cc203a" d="M22 12L39 24L50 6L62 24L78 12Q83 57 50 57Q18 57 22 12"/>',
+Sunflower:flower(12,'#efad00','#783c1b',9),
+Cherries:'<path d="M27 65Q47 50 50 12L72 63" fill="none" stroke="#38682e" stroke-width="5"/><path d="M50 13Q25 6 11 34Q36 36 50 13" fill="#288544"/><circle cx="28" cy="64" r="21" fill="#b31036"/><circle cx="72" cy="68" r="21" fill="#e72b35"/><g fill="#ffd5ae"><circle cx="21" cy="56" r="5"/><circle cx="65" cy="60" r="5"/></g>',
+Leaf:'<path fill="#158058" d="M18 80Q-2 14 87 8Q94 99 18 80"/><path d="M9 92L73 24M36 65V34M51 49H74M35 66H60" stroke="#b5d978" stroke-width="5" fill="none"/>',
+Grapes:'<path fill="#388144" d="M50 28Q54 4 84 7Q78 30 50 28M50 28Q44 3 19 10Q27 32 50 28"/>'+[[25,38],[50,38],[75,38],[37,59],[63,59],[50,80]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="14" fill="'+(i%2?'#62338d':'#8951af')+'"/>').join(''),
+Daisy:flower(7,'#3871c0','#ffc435',13),
+Mushroom:'<path d="M39 46L30 87Q50 98 70 87L61 46" fill="#bb7b41"/><path d="M7 50C21 -5 79 -5 93 50Q94 62 50 60Q6 62 7 50" fill="#cb3822"/><g fill="ivory"><circle cx="29" cy="41" r="7"/><circle cx="51" cy="25" r="8"/><circle cx="70" cy="43" r="6"/></g>',
+Violet:stem+'<g transform="translate(13 -6) scale(.74)">'+flower(5,'#853b94','#ffc326',17)+'</g>',
+Pear:'<path d="M49 35L55 6" stroke="#774629" stroke-width="6"/><path fill="#347234" d="M52 21Q37 0 16 12Q26 29 52 21"/><path fill="#88aa14" d="M32 36Q50 6 68 36C72 49 89 56 83 76C78 99 22 99 17 76C11 56 28 49 32 36"/>',
+Sun:'<path fill="#e5890d" d="M50 3L61 26L84 16L74 39L98 50L74 61L84 84L61 74L50 97L39 74L16 84L26 61L2 50L26 39L16 16L39 26Z"/><circle cx="50" cy="50" r="22" fill="#ffd032" stroke="ivory" stroke-width="4"/>',
+Clover:flower(4,'#228145','#98c649',20)}
+const svg=name=>'<svg aria-hidden="true" viewBox="0 0 100 100">'+art[name]+'</svg>'
+$('#title').insertAdjacentHTML('afterbegin',svg('Blossom').replaceAll('#d43860','#ffaca0'))
+// Coordinates are tile centers. Half steps let a tile bridge two rows or columns.
+function shape(name){
+ const p=[]
+ function row(z,y,n,c=0){for(let i=0;i<n;i++)p.push({x:c+i-(n-1)/2,y,z})}
+ function rows(z,widths,c=0){widths.forEach((w,i)=>row(z,i-(widths.length-1)/2,w,c))}
+ switch(name){
+ case 'Butterfly':
+  for(let s of [-1,1]){
+   rows(0,[3,4,5,4,4,3],s*3)
+   rows(1,[2,3,3,3,2],s*3)
+   rows(2,[2,2],s*3)
+  }
+  rows(0,[1,1,1,1,1,1]);break
+ case 'Lotus':
+  rows(0,[4,8,10,12,10,8,4]);rows(1,[5,7,9,7,5]);rows(2,[3,5,3]);break
+ case 'Twin peaks':
+  rows(0,[10,12,12,12,12,10])
+  for(let s of [-1,1]){
+   rows(1,[4,5,5,4],3*s);rows(2,[3,3,3],3*s);row(3,0,1,3*s)
+  }break
+ case 'Turtle':
+  rows(0,[10,8,10,14,10,8,10]);rows(1,[8,8,8,8,8]);rows(2,[6,6,6,6]);rows(3,[4,4]);row(4,0,2);break
+ case 'Small':rows(0,[4,4,4,4]);break
+ case 'Garden':rows(0,[6,6,6,6]);rows(1,[2,2]);break
+ }
+ p.sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x)
+ const dx=-Math.min(...p.map(t=>t.x)),dy=-Math.min(...p.map(t=>t.y))
+ for(let t of p){t.x+=dx;t.y+=dy}
+ return p
+}
+function geometry(p){
+ return p.map(({x,y,z})=>{
+ let above=[],left=[],right=[]
+ p.forEach((t,j)=>{
+ if(Math.abs(t.y-y)>=1)return
+ if(t.z>z&&Math.abs(t.x-x)<1)above.push(j)
+ if(t.z===z&&t.x===x-1)left.push(j)
+ if(t.z===z&&t.x===x+1)right.push(j)
+ })
+ return {above,left,right}
+ })
+}
+function openTiles(a,g){
+ let out=[]
+ for(let i=0;i<a.length;i++)if(a[i]){
+ const {above,left,right}=g[i],present=j=>a[j]
+ if(!above.some(present)&&(!left.some(present)||!right.some(present)))out.push(i)
+ }
+ return out
+}
+const take=a=>a.splice(Math.floor(Math.random()*a.length),1)[0]
+function bag(n){
+ let pool=[],names=[]
+ while(n>0){
+ if(!pool.length)pool=Object.keys(art)
+ let name=take(pool)
+ names.push(name);n--
+ if(n&&n+names.length>14){names.push(name);n--}
+ }
+ return names
+}
+// Build a complete legal removal order before putting pictures in place.
+function deal(mask,g,names,choice=false){
+ for(let attempt=0;attempt<80;attempt++){
+ let a=mask.slice(),order=[],first=openTiles(a,g)
+ while(order.length<names.length){
+ let f=openTiles(a,g)
+ if(f.length<2)break
+ let i=take(f),j=take(f)
+ a[i]=a[j]=null;order.push([i,j])
+ }
+ if(order.length!==names.length)continue
+ let pool=names.slice(),k=choice?order.findIndex(([i,j],n)=>n>0&&first.includes(i)!==first.includes(j)):-1
+ if(choice&&k<0&&attempt<40)continue
+ if(k>0){
+ let name=pool[0]
+ for(let n of [0,k]){
+ let [i,j]=order[n];a[i]=a[j]=name;pool.splice(pool.indexOf(name),1)
+ }
+ }
+ for(let [i,j] of order)if(!a[i])a[i]=a[j]=take(pool)
+ return {a,order}
+ }
+ return null
+}
+function matches(a,f){
+ let pairs=[]
+ f.forEach((i,k)=>{for(let j of f.slice(k+1))if(a[i]===a[j])pairs.push([i,j])})
+ return pairs
+}
+const layouts=['Butterfly','Lotus','Twin peaks','Turtle']
+let game,p,g,pick=null,hints=[],buttons=[],free=[],pairs=[]
+const board=$('#board')
+function bounds(points){
+ const cols=Math.max(...points.map(t=>t.x+1)),depth=Math.max(...points.map(t=>t.z)),rows=Math.max(...points.map(t=>t.y+1))
+ return {cols:cols+.11*depth,rows:rows+.14*depth,depth}
+}
+function size(){
+ const {cols,rows}=bounds(p)
+ const margin=innerHeight<=680?188:238
+ let w=Math.min(132,(innerWidth-18)/cols,Math.max(44,(innerHeight-margin)/rows/1.12))
+ w=Math.min(w,(innerWidth-16)/cols)
+ board.style.setProperty('--unit',w+'px')
+ board.style.setProperty('--cols',cols)
+ board.style.setProperty('--rows',rows)
+}
+window.addEventListener('resize',size)
+function mount(){
+ p=shape(game.name);g=geometry(p);size();board.replaceChildren()
+ let {depth}=bounds(p)
+ buttons=p.map(({x,y,z},i)=>{
+ let b=document.createElement('button')
+ b.style.cssText='--x:'+(x+.11*(depth-z))+';--y:'+(y+.14*(depth-z))+';--level:'+(z+1)
+ b.onclick=()=>tap(i);board.append(b);return b
+ })
+ reset();draw()
+}
+function start(name,mystery){
+ const points=shape(name),links=geometry(points)
+ let d=deal(points.map(()=>true),links,bag(points.length/2),points.length>28)
+ if(!d)return popup('Please try again','This deal could not be completed.',[['New game',menu]])
+ let f=openTiles(d.a,links)
+ let hidden=points.map((_,i)=>mystery&&!f.includes(i)&&Math.random()<.38)
+ game={name,mystery,now:{...d,hidden},past:[]};mount()
+}
+function reset(){pick=null;hints=[]}
+function draw(message){
+ const {a,hidden}=game.now,total=p.length/2,done=total-a.filter(Boolean).length/2
+ free=openTiles(a,g);pairs=matches(a,free)
+ $('#count').textContent=done+' of '+total+' pairs'
+ $('#layout').textContent=game.name+(game.mystery?' · Mystery':'')
+ $('progress').max=total;$('progress').value=done
+ $('#undo').disabled=!game.past.length
+ $('#shuffle').disabled=done===total
+ $('#hint').disabled=!pairs.length
+ buttons.forEach((b,i)=>{
+ let active=free.includes(i),z=p[i].z
+ b.hidden=!a[i];b.style.display=a[i]?'flex':'none'
+ if(!a[i])return
+ if(active)hidden[i]=false
+ let back=hidden[i]
+ b.className='tile'+(z?' upper':'')+(active?'':' blocked')+(back?' back':'')+(pick===i?' pick':'')+(hints.includes(i)?' hint':'')
+ b.setAttribute('aria-label',(back?'Face down':a[i])+', layer '+(z+1)+(active?', free':', blocked')+(hints.includes(i)?', hint':''))
+ b.tabIndex=active?0:-1;b.setAttribute('aria-pressed',pick===i)
+ let face=back?'back':a[i]
+ if(b.dataset.face!==face){
+ b.dataset.face=face;b.innerHTML=back?'<svg viewBox="0 0 100 100">'+flower(6,'#f9dda3','#326395',12)+'</svg>':svg(a[i])
+ }
+ })
+ $('#msg').textContent=done===total?'Board cleared!':!pairs.length?'No free pairs. Try Undo or Shuffle.':message||'Match two bright tiles. Clear the upper layers to uncover more.'
+ try{localStorage.setItem('garden2',JSON.stringify(game))}catch{}
+ if(done===total)popup('Beautifully done!','You matched all '+total+' pairs.',[['Play again',()=>start(game.name,game.mystery)],['Choose a layout',menu],['Close',()=>{}]])
+}
+function tap(i){
+ let {a,hidden,order}=game.now
+ if(!free.includes(i)){
+ $('#msg').textContent=g[i].above.some(j=>a[j])?'Remove the tiles covering this one first.':'Open its left or right side first.';return
+ }
+ if(pick===i){reset();draw();return}
+ if(pick!==null&&a[pick]===a[i]){
+ game.past.push(game.now)
+ let next=a.slice();next[pick]=next[i]=null
+ game.now={a:next,hidden:hidden.slice(),order:order.filter(([u,v])=>next[u]&&next[v])}
+ reset();draw('A match! Find another pair.');return
+ }
+ hints=hints.includes(i)?hints.filter(j=>j!==i):[]
+ pick=i
+ draw(free.filter(j=>a[j]===a[i]).length>2?'Several matches available. Which will uncover more?':'Find another bright tile with this picture.')
+}
+function popup(title,body,actions){
+ dialog.innerHTML='<h2>'+title+'</h2><p>'+body+'</p>'
+ for(let [label,fn] of actions){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{dialog.close();fn()};dialog.append(b)}
+ dialog.showModal()
+}
+function thumbnail(points){
+ const {cols,rows,depth}=bounds(points)
+ return '<svg aria-hidden="true" viewBox="0 0 '+cols+' '+rows+'">'+points.map(({x,y,z})=>'<rect x="'+(x+.11*(depth-z))+'" y="'+(y+.14*(depth-z))+'" width=".94" height=".94" rx=".12" fill="'+['#c4e1ca','#ffdb88','#fa9c78','#ef6372','#fff'][z]+'" stroke="#174a43" stroke-width=".06"/>').join('')+'</svg>'
+}
+function menu(){
+ popup('Choose a layout','<span>Choose a board to start a new game.</span></p><label><input type=checkbox '+(game.mystery?'checked':'')+'>Mystery tiles · reveal when free</label><div class="options"></div><p style="display:none">',[['Cancel',()=>{}]])
+ for(let name of [...layouts,'Small','Garden']){
+ let points=shape(name),b=document.createElement('button')
+ b.innerHTML=(points.length>28?thumbnail(points):'')+name+'<small>'+points.length/2+' pairs · '+(bounds(points).depth+1)+' high</small>'
+ b.onclick=()=>{let m=$('input').checked;dialog.close();start(name,m)}
+ $('.options').append(b)
+ }
+}
+$('#fresh').onclick=menu
+$('#help').onclick=()=>popup('How to play','Tap two matching bright tiles. A tile is free if nothing covers it and its left or right side is open.</p><p>Several tiles can share a picture. Look for a pair that opens a long row or uncovers tiles below. A different choice can leave you stuck.</p><p>Blue backs turn over when free. Hint shows a legal pair. Undo reverses a move. Shuffle rearranges the remaining pictures.</p><p>Choose New game to change layouts or turn on Mystery tiles.',[['Got it',()=>{}]])
+$('#undo').onclick=()=>{game.now=game.past.pop();reset();draw('Last move undone.')}
+$('#shuffle').onclick=()=>{
+ let {a,hidden}=game.now,names=[]
+ for(let name of new Set(a.filter(Boolean)))for(let n=a.filter(x=>x===name).length;n>0;n-=2)names.push(name)
+ let d=deal(a,g,names)
+ if(!d){$('#msg').textContent='These tiles block one another. Undo a move first.';return}
+ game.past.push(game.now);game.now={...d,hidden:hidden.slice()};reset();draw('Remaining tiles shuffled.')
+}
+$('#hint').onclick=()=>{
+ let {order,a}=game.now
+ let best=order.find(([i,j])=>free.includes(i)&&free.includes(j))
+ reset()
+ hints=best||pairs.find(([i,j])=>{
+ let next=a.slice();next[i]=next[j]=null
+ return matches(next,openTiles(next,g)).length
+ })||pairs[0]
+ draw('Tap the two highlighted tiles.')
+}
+try{game=JSON.parse(localStorage.getItem('garden2'))}catch{}
+if(game)mount();else start('Butterfly',false)
+</script></html>
