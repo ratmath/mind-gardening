@@ -32,7 +32,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 Open [the local homepage](http://127.0.0.1:8080/). For an iPad, serve the contents of `docs/` on a static HTTPS host the tablet can reach. Keep the relative paths intact. For offline play, open the site while connected and wait for **✓ Ready offline** below the game buttons. All seven games and all nine built-in pictures are then available from the browser cache.
 
-On an iPad, open the homepage in Safari, use Share → Add to Home Screen and enable Open as Web App if offered. Launch the new icon while online and wait for the same check mark inside the app. The standalone app has its own storage. Safari saves do not transfer. To continue a puzzle started in Safari, use Safari. For photo puzzles, keep the original file available locally.
+On an iPad, open the homepage in Safari, use Share → Add to Home Screen and enable Open as Web App if offered. Launch the new icon while online and wait for the same check mark inside the app. The standalone app has its own storage. Safari saves do not transfer automatically. Use Game backups to move them. To continue a puzzle started in Safari, use Safari. For photo puzzles, keep the original file available locally.
 
 The browser may reclaim cached files when storage runs low. Reconnect and reopen the homepage to repair missing downloads. Clearing site data can also remove saves. Updates install in the background when connected. Reopen the page to see the newest version.
 
@@ -44,6 +44,15 @@ games.example.org {
     file_server
 }
 ```
+
+## Transfer games and keep backups
+
+1. Close other game tabs. In Safari, open the homepage and choose **Game backups → Export saved games**.
+2. Choose **Save to Files → iCloud Drive** and save the dated JSON file. If the browser downloads it directly, find the file in Downloads and move it to iCloud Drive in Files.
+3. Open the Home Screen app and choose **Game backups → Import saved games**. Select the file and review the list before importing.
+4. If saves differ, add only new games or review replacements. Replacing overwrites matching boards, including any newer moves there. Export the destination first if you want to keep both versions. Games absent from the backup are left alone.
+
+Each export is a manual snapshot. To update your iCloud Drive backup, export again from the app you have been using. Transfers also work in reverse. Keep the file private. It contains game progress, undo history where supported and personal photo fingerprints. It contains no photo files. Keep the original photos separately.
 
 ## Progress and privacy
 

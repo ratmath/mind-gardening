@@ -9,6 +9,17 @@ main{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,1.6vw,24p
 a{background:var(--bg);border-radius:26px;box-shadow:0 4px 0 #294d3422,inset 0 0 0 1px #28492916;text-decoration:none;color:#203f34;font:600 clamp(19px,2vw,30px) Georgia;width:23%;padding:12px 0 20px;transition:transform .15s}a:hover,a:focus-visible{transform:translateY(-4px);outline:3px solid #347058}
 img{display:block;margin:auto;width:100%;height:clamp(106px,15vh,188px);object-fit:contain;mix-blend-mode:multiply}
 @media(max-width:700px){a{width:46%;padding:6px 0 14px}header{background-size:100% 100%;padding:0 0 45px}h1,p{background:#fffbe7cb;width:fit-content;margin:auto;border-radius:16px;padding:4px 8px}p{font-size:16px}}
+button{background:#1b5645;color:white;font:600 19px system-ui;border:1px solid #1b5645;padding:12px 22px;border-radius:24px;min-height:48px;cursor:pointer;touch-action:manipulation}
+.secondary,#backups{color:#1b5645;background:#fffef7}
+#backups{display:block;margin:0 auto 14px}
+dialog{width:min(94%,500px);max-height:90dvh;border:none;border-radius:24px;color:#204b39;background:#fbfaf0;padding:24px;text-align:left;font-size:19px}
+dialog::backdrop{background:#062c22aa}
+dialog h2{font:normal 33px Georgia;margin:0;outline:none}
+dialog p,dialog details{font-size:19px;line-height:1.4;margin:14px 0;overflow-wrap:anywhere}
+dialog .note{font-size:17px}
+dialog button{width:100%;margin-top:10px}
+dialog summary{cursor:pointer;font-weight:600;padding:8px 0}
+dialog ul{margin:0}
 </style>
 <header><h1>Mind Gardening</h1><p>What would you like to play?</p></header>
 <main>
@@ -19,4 +30,4 @@ img{display:block;margin:auto;width:100%;height:clamp(106px,15vh,188px);object-f
 <a href='memory.html' style='--bg:#e1f0e8'><img src='memory.webp' alt=''>Memory</a>
 <a href='sudoku.html' style='--bg:#ece7f5'><img src='sudoku.webp' alt=''>Sudoku</a>
 <a href='coloring.html' style='--bg:#fbe6dc'><img src='coloring.webp' alt=''>Coloring</a>
-</main><footer style="padding:0 10px 18px;font-size:17px"><span id="offline" role="status"></span> <button id="retry" hidden style="font:inherit;color:inherit;padding:10px 16px;border:1px solid;border-radius:24px;background:white">Retry</button></footer></html>
+</main><button id="backups">Game backups</button><dialog id="backup" aria-labelledby="backup-title"></dialog><input hidden type="file" id="restore-file" accept=".json,application/json"><script src="backup.js"></script><script src="backup-ui.js"></script><footer style="padding:0 10px 18px;font-size:17px"><span id="offline" role="status"></span> <button id="retry" hidden style="font:inherit;color:inherit;padding:10px 16px;border:1px solid;border-radius:24px;background:white">Retry</button></footer></html>
