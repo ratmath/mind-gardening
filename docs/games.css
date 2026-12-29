@@ -30,3 +30,15 @@ dialog button{width:100%;background:#245947;color:ivory;margin-top:8px}
 .card span{position:absolute;top:48%;left:0;width:100%;font-size:1.52em;line-height:1}
 .stack{position:relative;min-height:var(--h)}
 #solitaire #tools{padding-top:0}
+#jigsaw{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column}
+#jigsaw header{padding:6px 2%}
+#jigsaw main{display:flex;flex-direction:column;flex:1;min-height:0}
+#jigsaw #board{width:100%;flex:1;min-height:160px;position:relative;background:#306456;overflow:hidden}
+#jigsaw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#jigsaw canvas:active{cursor:grabbing}
+#jigsaw #msg{font-size:clamp(16px,1.8vw,21px);margin:5px auto}
+#jigsaw #tools{padding:7px 4px}
+#jigsaw #tools button{font-size:clamp(16px,1.8vw,21px);padding:5px 13px}
+#jigsaw dialog.sizes[open]{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+#jigsaw dialog.sizes :is(h2,p,button:last-child){grid-column:1/-1;margin:4px 0}
+#jigsaw dialog.sizes button{margin:0}

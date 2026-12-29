@@ -34,6 +34,6 @@ for(let i=0;i<100;i++){
  assert.equal(new Set([...stock,...cols.flat()]).size,52)
  assert.deepEqual(down,range(7))
 }`)
-test('jigsaw',`for(let n of [3,4,5,6])for(let k of range(n*n))assert.match(piece(k,n),/^M0 0.*Z$/)`)
+require('./jigsaw.cjs')
 test('coloring',`for(let name of ['Bunny','Butterfly','Flowers'])assert(drawing(name).length>30)`)
 require('./mahjong.cjs')
