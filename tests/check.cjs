@@ -38,3 +38,11 @@ require('./jigsaw.cjs')
 test('coloring',`for(let name of ['Bunny','Butterfly','Flowers'])assert(drawing(name).length>30)`)
 require('./mahjong.cjs')
 require('./jigsaw-saves.cjs')
+require('node:child_process').execFileSync(process.execPath,['scripts/offline.cjs','--check'],{stdio:'inherit'})
+const manifest=JSON.parse(read('manifest.webmanifest'))
+assert.equal(manifest.display,'standalone')
+for(const icon of manifest.icons)assert(read(icon.src).length>0)
+for(const page of require('node:fs').readdirSync('docs').filter(x=>x.endsWith('.html'))){
+ assert(read(page).includes('manifest.webmanifest'))
+ assert(read(page).includes('src="offline.js"'))
+}

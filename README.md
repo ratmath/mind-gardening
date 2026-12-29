@@ -30,7 +30,11 @@ The editable source and the deployable website are the same files in `docs/`. Th
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local homepage](http://127.0.0.1:8080/). For an iPad, serve the contents of `docs/` on a static HTTPS host the tablet can reach. Keep the relative paths intact. Open the site in Safari and optionally use Share → Add to Home Screen. A shortcut still needs the site to be reachable.
+Open [the local homepage](http://127.0.0.1:8080/). For an iPad, serve the contents of `docs/` on a static HTTPS host the tablet can reach. Keep the relative paths intact. For offline play, open the site while connected and wait for **✓ Ready offline** below the game buttons. All seven games and all nine built-in pictures are then available from the browser cache.
+
+On an iPad, open the homepage in Safari, use Share → Add to Home Screen and enable Open as Web App if offered. Launch the new icon while online and wait for the same check mark inside the app. The standalone app has its own storage. Safari saves do not transfer. To continue a puzzle started in Safari, use Safari. For photo puzzles, keep the original file available locally.
+
+The browser may reclaim cached files when storage runs low. Reconnect and reopen the homepage to repair missing downloads. Clearing site data can also remove saves. Updates install in the background when connected. Reopen the page to see the newest version.
 
 For Caddy, point the site's root at the deployed directory and enable the file server. Replace the example domain and path with your own.
 
@@ -62,4 +66,4 @@ These are playable prototypes. Physical iPad testing, VoiceOver support and larg
 
 ## GitHub Pages
 
-The custom domain is `mind-gardening.ratmath.com`, declared in `docs/CNAME`. Publish the main branch from the `/docs` directory. The folder contains the complete site. The repository root holds documentation and tests. For changes, edit the files directly in `docs/`, run `node tests/check.cjs` and push to main.
+The custom domain is `mind-gardening.ratmath.com`, declared in `docs/CNAME`. Publish the main branch from the `/docs` directory. The folder contains the complete site. The repository root holds documentation and tests. For changes, edit the files in `docs/`, run `node scripts/offline.cjs` to update the asset list and cache version, then run `node tests/check.cjs`. Commit the generated `docs/sw.js` with the changes and push to main. An incomplete download keeps the previous cache active.
