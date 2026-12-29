@@ -1,0 +1,63 @@
+# Mind Gardening
+
+Seven quiet games to play at your own pace on an iPad or in a web browser.
+
+![A rabbit among poppies and a robin on a garden fence](docs/garden.webp)
+
+Mind Gardening started with a family member who loved Mahjong solitaire and wanted to get straight to the tiles without navigating ads. When she tried the first version, her verdict was that it was too easy. She missed the moment when three tiles match, the fourth is buried, and choosing which two to remove changes the rest of the game.
+
+That distinction guides this project. Make the controls easy to use and leave room for a challenging puzzle. Older players are the first audience. Anyone who enjoys an unhurried game is welcome.
+
+## Play
+
+Open the homepage, tap a picture, and use **Games** to return. Each game has its own address, a Help button and a New game menu. There are no countdowns, daily obligations, advertising scripts, analytics, purchases or account requirements in the game code.
+
+| Page | What to try |
+| --- | --- |
+| [Garden Pairs](docs/mahjong.html) | Six Mahjong solitaire layouts, from 8 to 72 pairs. Try Turtle with Mystery tiles for five layers and hidden pictures. Each new board has a solution. A poor match can block later moves. |
+| [Solitaire](docs/solitaire.html) | Draw-one Klondike. Tap a card or run, then its destination. Recycle the deck, undo moves or send eligible cards to the suit piles. Random deals can be unwinnable. |
+| [Word Search](docs/words.html) | Find eight words by tapping their endpoints. Choose Flowers, Birds, Harvest or Woodland. |
+| [Jigsaw](docs/jigsaw.html) | Swap two pieces at a time to restore the fox illustration or a photo from your device. Choose 9, 16, 25 or 36 pieces. |
+| [Memory](docs/memory.html) | Find 8, 12 or 18 pairs of animals. Mismatches turn back over after a short pause. |
+| [Sudoku](docs/sudoku.html) | Fill a 9 by 9 grid. The generator checks that the solution is unique. The levels vary the number of blanks and do not measure solving technique. |
+| [Coloring](docs/coloring.html) | Color a butterfly, rabbit or flowers with twelve colors. Undo a stroke or save the picture as a PNG. |
+
+## Run locally
+
+The editable source and the deployable website are the same files in `docs/`. There is no build step, package installation or database. From the repository root, run the following command with Python 3 installed.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [the local homepage](http://127.0.0.1:8080/). For an iPad, serve the contents of `docs/` on a static HTTPS host the tablet can reach. Keep the relative paths intact. Open the site in Safari and optionally use Share → Add to Home Screen. A shortcut still needs the site to be reachable.
+
+For Caddy, point the site's root at the deployed directory and enable the file server. Replace the example domain and path with your own.
+
+```caddyfile
+games.example.org {
+    root * /srv/mind-gardening/docs
+    file_server
+}
+```
+
+## Progress and privacy
+
+Each game saves its current board in browser local storage when available. The data belongs to that browser and site address. Clearing site data removes progress. Players sharing a browser profile also share saved boards. The original Garden Pairs storage key is preserved.
+
+Personal jigsaw photos are an exception. The browser uses a temporary object URL and crops the picture to fit. The game neither uploads the photo nor saves it in local storage. Leaving the page ends that photo puzzle. The built-in fox puzzle has its own saved state.
+
+The website uses bundled artwork, system fonts and device emoji. A hosting provider may have its own sign-in and request logs.
+
+## Development and testing
+
+- `docs/index.html` contains the game menu. The illustrations are local WebP files generated for the project.
+- `docs/games.js` and `docs/games.css` provide shared controls, dialogs, storage and styles. Six games pair a small HTML page with a matching JavaScript file.
+- `docs/mahjong.html` contains the original self-contained game, including its vector artwork and deal generator.
+- Run `node tests/check.cjs` from the repository root with Node.js 20 or newer. The dependency-free checks cover page links, puzzle generation, Mahjong solutions, card deals and drawing structure.
+
+These are playable prototypes. Physical iPad testing, VoiceOver support and large-text testing are still needed. When reviewing changes, try portrait and landscape, tap near the edges of tiles, switch games and return, and check that leaving a menu without selecting a new game preserves the current board. Ask players which decisions were interesting and which controls got in their way.
+
+## GitHub Pages
+
+The custom domain is `mind-gardening.ratmath.com`, declared in `docs/CNAME`. Publish the main branch from the `/docs` directory. The folder contains the complete site. The repository root holds documentation and tests. For changes, edit the files directly in `docs/`, run `node tests/check.cjs` and push to main.
