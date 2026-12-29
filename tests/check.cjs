@@ -37,3 +37,4 @@ for(let i=0;i<100;i++){
 require('./jigsaw.cjs')
 test('coloring',`for(let name of ['Bunny','Butterfly','Flowers'])assert(drawing(name).length>30)`)
 require('./mahjong.cjs')
+require('./jigsaw-saves.cjs')

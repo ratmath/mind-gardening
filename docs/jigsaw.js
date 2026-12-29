@@ -1,13 +1,13 @@
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
 canvas.setAttribute('aria-label','Jigsaw table. Drag pieces together to join matching edges.')
 board.append(canvas)
-const storeKey='mind-gardening-jigsaw-2',sizes=[3,4,5,6,8,10,12,14,16]
+const sizes=[3,4,5,6,8,10,12,14,16]
 const P=Puzzle
-let table,tiles=[],photo=null,picture=new Image(),preview=false,drag=null,frame=0
+let table,tiles=[],picture=new Image(),preview=false,drag=null,frame=0
 let width=1,height=1,scale=1,zoom=1,cx=0,cy=0,ratio=1
 let view,spread,plus,minus,fit
 function persist(){
- if(!photo)try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{}
+ if(current)$('#unsaved').hidden=saves.put(current.id,state)
 }
 function start(n){
  const slots=shuffled(P.layout(n).slots)
@@ -61,7 +61,7 @@ function updateStatus(){
  spread.disabled=preview||!groups.some(g=>g.ids.length===1)
  plus.disabled=preview||zoom>=5;minus.disabled=fit.disabled=preview||zoom<=1
  const left=groups.filter(g=>g.ids.length===1).length
- say(done?'Picture complete!':preview?'Tap the picture to return.':n*n+' pieces · '+left+' loose · '+(zoom>1?'Drag the background to pan.':'Drag matching edges together.'))
+ say(current.title+' · '+(done?'Picture complete!':preview?'Tap the picture to return.':n*n+' pieces · '+left+' loose · '+(zoom>1?'Drag the background to pan.':'Drag matching edges together.')))
 }
 function paint(){
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height)
@@ -174,8 +174,8 @@ function end(e){
  }
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end
-function showPicture(){if(!drag){preview=!preview;paint();updateStatus()}}
-function magnify(z){if(!drag){zoom=P.clamp(z,1,5);updateCamera();paint();updateStatus()}}
+function showPicture(){if(table&&!drag){preview=!preview;paint();updateStatus()}}
+function magnify(z){if(table&&!drag){zoom=P.clamp(z,1,5);updateCamera();paint();updateStatus()}}
 function spreadLoose(){
  if(drag||!table)return
  const fixed=state.groups.filter(g=>g.ids.length>1)
@@ -185,24 +185,90 @@ function spreadLoose(){
  function cost(s){return busy.filter(p=>Math.abs(p.x-s.x)<132&&Math.abs(p.y-s.y)<101).length}
  state.groups=fixed.concat(P.scatter(ids,state.n,slots));magnify(1);persist()
 }
-function load(url,personal,n){
+const saves=jigsawSaves(()=>localStorage)
+const collection=[
+ ['fox','Sleeping fox'],['roses','Rose cottage'],['cardinals','Winter cardinals'],
+ ['lake','Mountain lake'],['rabbit','Strawberry rabbits'],['pond','Maple bridge'],
+ ['hummingbird','Hummingbird'],['coast','Lighthouse cove'],['kitten','Sunny windowsill']
+].map(([id,title])=>({id,title,url:id==='fox'?'fox.webp':'pictures/'+id+'.webp',thumb:'pictures/'+id+'-small.webp'}))
+const library=$('#library')
+let current=null,pending=null,request=0
+function openPuzzle(item,n,restart=false){
+ const token=++request
  const img=new Image()
- img.onerror=()=>{if(personal)URL.revokeObjectURL(url);say('Could not open the picture. Please try a JPEG or PNG.')}
- img.onload=()=>{
-   if(photo)URL.revokeObjectURL(photo)
-   picture=img;photo=personal?url:null
-   if(n)start(n);else setup()
+ say('Opening '+item.title+'…')
+ img.onerror=()=>{
+   if(token!==request)return
+   if(item.personal&&current!==item)URL.revokeObjectURL(item.url)
+   say('Could not open the picture. Choose another from Pictures.')
  }
- img.src=url
+ img.onload=()=>{
+   if(token!==request)return
+   if(current?.personal&&current!==item)URL.revokeObjectURL(current.url)
+   current=item;picture=img
+   const prior=!restart&&saves.load(item.id,n)
+   if(prior){state=prior;setup();persist()}else start(n)
+ }
+ img.src=item.url
 }
-function choose(){
- if(drag||!table)return
- const options=sizes.map(n=>[n*n+' pieces',()=>start(n)])
- if(photo)options.push(['Fox picture',()=>load('fox.webp',false,state.n)])
- dialog.classList.add('sizes')
- popup('New puzzle','Choose a size to start over.',[...options,['Keep playing']])
+function el(tag,parent,text,cls){
+ const e=document.createElement(tag)
+ if(text)e.textContent=text
+ if(cls)e.className=cls
+ parent.append(e);return e
 }
-dialog.addEventListener('close',()=>{if(!dialog.open)dialog.classList.remove('sizes')})
+function panel(title,back){
+ library.replaceChildren()
+ const header=el('div',library,'','chooser-head')
+ if(back)button('‹ Pictures',gallery,header)
+ el('h2',header,title).id='chooser-title'
+ if(!back)button('Use a photo',()=>input.click(),header)
+ button('Close',()=>library.close(),header)
+ if(!library.open)library.showModal()
+ library.scrollTop=0
+}
+function gallery(){
+ if(drag)return
+ if(pending){URL.revokeObjectURL(pending.url);pending=null}
+ panel('Choose a picture',false)
+ const grid=el('div',library,'','gallery')
+ for(const item of collection){
+   const n=saves.recent(item.id),prior=n&&saves.load(item.id,n)
+   const b=button('',()=>choose(item),grid)
+   const img=el('img',b);img.alt='';img.src=item.thumb
+   el('strong',b,item.title)
+   el('small',b,prior?n*n+' pieces · '+(prior.groups.length===1?'Complete':'Resume'):'Choose size')
+ }
+ el('p',library,'Each picture and size saves separately on this device. To resume a personal photo, choose the same file again.')
+}
+function choose(item=current){
+ if(drag)return
+ if(!item)return gallery()
+ panel(item.title,true)
+ const img=el('img',library,'','sample');img.src=item.url;img.alt=item.title
+ const n=saves.recent(item.id)
+ const options=el('div',library,'','choices')
+ for(const size of sizes){
+   const saved=saves.load(item.id,size)
+   const b=button('',()=>{
+     pending=null;library.close()
+     openPuzzle(item,size)
+   },options,saved?'resume':'')
+   el('strong',b,size*size+' pieces')
+   el('small',b,saved?(saved.groups.length===1?'View finished':size===n?'Resume · Latest':'Resume'):'Start')
+ }
+ if(current?.id===item.id&&state){
+   const count=state.n*state.n
+   button('Restart '+count+' pieces',()=>{
+     popup('Start over?','This replaces only the '+count+'-piece puzzle for '+item.title+'.',[['Start over',()=>{
+       pending=null;library.close();openPuzzle(item,state.n,true)
+     }],['Cancel']])
+   },library,'restart')
+ }
+}
+library.onclose=()=>{
+ if(pending&&!library.open){URL.revokeObjectURL(pending.url);pending=null}
+}
 view=button('See picture',showPicture)
 minus=button('−',()=>magnify(zoom/1.45));minus.ariaLabel='Zoom out'
 fit=button('Fit',()=>magnify(1))
@@ -210,15 +276,26 @@ plus=button('+',()=>magnify(zoom*1.45));plus.ariaLabel='Zoom in'
 spread=button('Spread loose',spreadLoose)
 const input=document.createElement('input')
 input.type='file';input.accept='image/*';input.hidden=true;tools.append(input)
-input.onchange=()=>{
+input.onchange=async()=>{
  const file=input.files[0];input.value=''
- if(file)popup('Use this photo?','This puzzle lasts for this visit. The photo stays on your device.',[['Use photo',()=>load(URL.createObjectURL(file),true,state.n)],['Cancel']])
+ if(!file)return
+ try{
+   // Match a reselected file without storing the photo or its name.
+   const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+   const id='user-'+Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')
+   const url=URL.createObjectURL(file)
+   const test=new Image()
+   test.onerror=()=>{URL.revokeObjectURL(url);popup('Cannot open photo','Try a JPEG or PNG.',[['OK']])}
+   test.onload=()=>{pending={id,url,personal:true,title:'Your photo'};choose(pending)}
+   test.src=url
+ }catch{popup('Cannot read photo','Please try a smaller picture in a secure browser window.',[['OK']])}
 }
 button('Use a photo',()=>input.click())
-$('#help').onclick=()=>popup('Jigsaw','Drag pieces onto the mat or build anywhere on the table. Bring matching sides near each other. When both edges glow gold, let go. Joined pieces move together. Use + to zoom, drag empty space to pan, and Fit to see everything. Spread loose returns single pieces to the edges. Photo puzzles last until you leave.',[['Got it']])
-$('#fresh').onclick=choose
-menu=choose
-try{state=JSON.parse(localStorage.getItem(storeKey))}catch{}
-say('Opening the picture…')
-load('fox.webp',false,state?null:4)
+$('#help').onclick=()=>popup('Jigsaw','Drag matching edges together and release when they glow gold. Use + to zoom and drag empty space to pan. Spread loose returns single pieces to the edges. Pictures opens the gallery. New game lets you change sizes or restart. Progress stays in this browser. For a personal photo, select the same file to resume.',[['Got it']])
+$('#pictures').onclick=gallery
+$('#fresh').onclick=()=>choose()
+menu=gallery
+const initial=collection.find(item=>item.id===saves.last())||collection[0]
+const previous=saves.recent(initial.id)
+openPuzzle(initial,sizes.includes(previous)?previous:4)
 new ResizeObserver(()=>{if(table)resize()}).observe(board)

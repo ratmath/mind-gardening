@@ -17,7 +17,7 @@ Open the homepage, tap a picture, and use **Games** to return. Each game has its
 | [Garden Pairs](docs/mahjong.html) | Six Mahjong solitaire layouts, from 8 to 72 pairs. Try Turtle with Mystery tiles for five layers and hidden pictures. Each new board has a solution. A poor match can block later moves. |
 | [Solitaire](docs/solitaire.html) | Draw-one Klondike. Tap a card or run, then its destination. Recycle the deck, undo moves or send eligible cards to the suit piles. Random deals can be unwinnable. |
 | [Word Search](docs/words.html) | Find eight words by tapping their endpoints. Choose Flowers, Birds, Harvest or Woodland. |
-| [Jigsaw](docs/jigsaw.html) | Drag loose pieces anywhere on the table. Matching edges glow gold and join on release. Move joined groups as one. Choose 9 to 256 pieces, including 144, and use the fox illustration or a photo from your device. |
+| [Jigsaw](docs/jigsaw.html) | Drag loose pieces anywhere on the table. Matching edges glow gold and join on release. Move joined groups as one. Choose 9 to 256 pieces, including 144, and pick one of nine illustrations or a photo from your device. |
 | [Memory](docs/memory.html) | Find 8, 12 or 18 pairs of animals. Mismatches turn back over after a short pause. |
 | [Sudoku](docs/sudoku.html) | Fill a 9 by 9 grid. The generator checks that the solution is unique. The levels vary the number of blanks and do not measure solving technique. |
 | [Coloring](docs/coloring.html) | Color a butterfly, rabbit or flowers with twelve colors. Undo a stroke or save the picture as a PNG. |
@@ -45,7 +45,9 @@ games.example.org {
 
 Each game saves its current board in browser local storage when available. The data belongs to that browser and site address. Clearing site data removes progress. Players sharing a browser profile also share saved boards. The original Garden Pairs storage key is preserved.
 
-Personal jigsaw photos are an exception. The browser uses a temporary object URL and crops the picture to fit. The game neither uploads the photo nor saves it in local storage. Leaving the page ends that photo puzzle. The built-in fox puzzle saves the positions of pieces and groups. The old swap puzzle uses a separate save and does not carry over.
+In Jigsaw, tap **Pictures** to open the gallery. Every picture and piece count has an independent save. Select a size marked **Resume** to continue. **New game** opens the current picture’s sizes. Restarting requires confirmation and affects only that picture and size. The game reopens the last built-in picture and can read earlier drag-and-drop fox saves.
+
+Jigsaw stores the cut seed, piece positions and joined groups as JSON in localStorage. No puzzle data goes into cookies. For personal photos, the browser computes a SHA-256 fingerprint of the file locally and uses it as part of the save key. The photo, its name and the fingerprint are never uploaded by the game. The image itself stays out of localStorage. Select the same file again to continue. A resized or re-encoded copy can have a different fingerprint.
 
 The website uses bundled artwork, system fonts and device emoji. A hosting provider may have its own sign-in and request logs.
 

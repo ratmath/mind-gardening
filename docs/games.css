@@ -39,6 +39,26 @@ dialog button{width:100%;background:#245947;color:ivory;margin-top:8px}
 #jigsaw #msg{font-size:clamp(16px,1.8vw,21px);margin:5px auto}
 #jigsaw #tools{padding:7px 4px}
 #jigsaw #tools button{font-size:clamp(16px,1.8vw,21px);padding:5px 13px}
-#jigsaw dialog.sizes[open]{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
-#jigsaw dialog.sizes :is(h2,p,button:last-child){grid-column:1/-1;margin:4px 0}
-#jigsaw dialog.sizes button{margin:0}
+#jigsaw #pictures{color:#144535;background:#e1f1ce}
+#jigsaw #library{width:min(94vw,950px);max-height:92dvh;padding:0 18px 18px;overscroll-behavior:contain}
+#library .chooser-head{display:flex;align-items:center;gap:8px;background:#fffdf0;position:sticky;top:0;padding:14px 0;z-index:1}
+#library h2{font-size:clamp(25px,3.4vw,36px);text-align:left}
+#library .chooser-head button{width:auto;margin:0;font-size:17px}
+#library .gallery,#library .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#library button{font-size:19px}
+#library :is(.gallery,.choices) button{border-radius:16px;overflow:hidden;flex-direction:column;margin:0;background:#eff3e4;color:#164b37;padding:0 0 10px}
+#library img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:7px}
+#library small{font:500 16px system-ui;color:#2f614f}
+#library .choices button{padding:14px 4px}
+#library button.resume{background:#205744;color:white}
+#library .resume small{color:#fff1c5}
+#library .sample{width:min(100%,390px);max-height:26dvh;margin:0 auto 12px;border-radius:14px}
+#library .restart{background:#fff1cf;color:#754329;margin-top:16px}
+#library p{font-size:17px}
+#jigsaw #unsaved{background:#ffdeb3;color:#692100;padding:6px}
+@media(max-width:680px){
+ #library .gallery,#library .choices{grid-template-columns:repeat(2,1fr);gap:9px}
+ #library button,#library .chooser-head button{font-size:16px}
+ #library .chooser-head{flex-wrap:wrap}
+ #library small{font-size:14px}
+}
