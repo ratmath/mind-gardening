@@ -1,0 +1,117 @@
+#painting {
+  position: relative;
+  margin: auto;
+  width: min(100%, calc(148dvh - 302px));
+  background: center/cover url(still.webp);
+  aspect-ratio: 1.5;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px #30200944;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+#painting button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 0;
+  touch-action: none;
+  translate: -50% -50%;
+  -webkit-touch-callout: none;
+}
+#painting #outside {
+  left: 87%;
+  top: 15%;
+  width: 20%;
+  height: 29%;
+  border-radius: 50% 50% 8% 8%;
+  box-shadow: inset 0 0 0 3px #fff4b2;
+}
+#outside span {
+  align-self: end;
+  background: #fff7ce;
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: clamp(13px, 2.4cqw, 19px);
+}
+#painting .bug {
+  width: max(44px, 7%);
+  aspect-ratio: 1;
+  font-size: clamp(26px, 4.5cqw, 54px);
+  border-radius: 50%;
+  z-index: 2;
+}
+.bug span {
+  filter: drop-shadow(0 0 2px #fff8cf) drop-shadow(1px 2px 1px #231008);
+  animation: crawl 4s infinite alternate ease-in-out;
+}
+@keyframes crawl {
+  from {
+    transform: translate(-12%, -7%) rotate(-14deg);
+  }
+  to {
+    transform: translate(14%, 9%) rotate(10deg);
+  }
+}
+#painting .chosen,
+#painting .hint,
+#painting #outside.ready {
+  box-shadow:
+    0 0 0 4px #ffdf77,
+    0 0 20px 6px #fff59a;
+  z-index: 3;
+}
+#painting .cover {
+  width: 20%;
+  height: 19%;
+  border-radius: 50%;
+  transition: transform 0.55s;
+  transform-origin: left;
+}
+.cover svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 5px 4px #271000ab);
+}
+#painting .lifted {
+  transform: rotate(-61deg);
+  pointer-events: none;
+}
+#painting .jar {
+  height: 22%;
+  border-radius: 50%;
+}
+.jar:after {
+  content: '✧';
+  color: #fff6bf;
+  text-shadow: 0 0 6px black;
+  animation: glint 3s infinite;
+  font-size: 4cqw;
+}
+@keyframes glint {
+  50% {
+    opacity: 0.15;
+  }
+}
+#painting .shaking:after {
+  content: '〰';
+  animation: crawl 0.2s alternate infinite;
+}
+#painting button[hidden] {
+  display: none;
+}
+#bar {
+  padding: 9px 0;
+}
+@media (max-width: 630px) {
+  #painting {
+    width: 100%;
+  }
+  #message {
+    font-size: 16px;
+  }
+  #bar button {
+    padding: 7px;
+  }
+}

@@ -3,7 +3,7 @@ const fs=require('node:fs'),crypto=require('node:crypto')
 const path=require('node:path'),root=path.join(__dirname,'../docs')
 const read=file=>fs.readFileSync(path.join(root,file))
 const files=fs.readdirSync(root,{recursive:true}).map(f=>f.split(path.sep).join('/'))
- .filter(f=>/\.(html|css|js|webmanifest|png|webp|jpg|svg|woff2)$/.test(f)&&f!=='sw.js').sort()
+ .filter(f=>/\.(html|css|js|webmanifest|png|webp|jpg|svg|woff2)$/.test(f)&&f!=='sw.js'&&!f.startsWith('test/')).sort()
 const body=read('sw.js').toString().split('// Generated inventory ends\n')[1]
 if(!body)throw Error('Missing service worker body')
 const hash=crypto.createHash('sha256').update(body)

@@ -47,3 +47,4 @@ for(const page of require('node:fs').readdirSync('docs').filter(x=>x.endsWith('.
  assert(read(page).includes('src="offline.js"'))
 }
 require('./backup.cjs')
+require('./trials.cjs')

@@ -1,0 +1,84 @@
+#book {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+#plate {
+  position: relative;
+  aspect-ratio: 1.5;
+  background-size: cover;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #c9b995;
+}
+#plate button {
+  position: absolute;
+  translate: -50% -50%;
+  background: #fff7deee;
+  box-shadow: 0 2px 6px #42280566;
+  border: 2px solid white;
+  padding: 7px 10px;
+}
+#plate button.held {
+  background: var(--gold);
+  border-color: #8a4607;
+}
+#plate button.used {
+  background: #d4f0d9;
+}
+#page {
+  display: grid;
+  gap: 14px;
+}
+#message {
+  background: white;
+  border-radius: 18px;
+  min-height: 7em;
+  display: grid;
+  align-content: center;
+  border: 1px solid var(--edge);
+}
+#nav {
+  padding: 12px 0;
+  justify-content: space-between;
+}
+#pocket {
+  background: #efe7ce;
+  border-radius: 15px;
+  padding: 12px;
+}
+#stamp {
+  position: absolute;
+  inset: auto 10% 5%;
+  padding: 10px;
+  background: #fff8db;
+  border: 3px double #967343;
+  transform: rotate(-3deg);
+  font: 26px Georgia;
+}
+@media (max-width: 850px) {
+  #book {
+    grid-template-columns: 1fr;
+  }
+  #page {
+    gap: 8px;
+  }
+  #message {
+    min-height: 4em;
+  }
+  #nav h2 {
+    font-size: 22px;
+  }
+  #nav button {
+    padding: 6px;
+  }
+  #plate button {
+    font-size: 15px;
+    padding: 4px 7px;
+    min-height: 44px;
+  }
+  #nav {
+    flex-wrap: nowrap;
+  }
+}

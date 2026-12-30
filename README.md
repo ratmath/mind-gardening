@@ -76,3 +76,13 @@ These are playable prototypes. Physical iPad testing, VoiceOver support and larg
 ## GitHub Pages
 
 The custom domain is `mind-gardening.ratmath.com`, declared in `docs/CNAME`. Publish the main branch from the `/docs` directory. The folder contains the complete site. The repository root holds documentation and tests. For changes, edit the files in `docs/`, run `node scripts/offline.cjs` to update the asset list and cache version, then run `node tests/check.cjs`. Commit the generated `docs/sw.js` with the changes and push to main. An incomplete download keeps the previous cache active.
+
+## Garden trials
+
+Visit [the development garden](https://mind-gardening.ratmath.com/test/) to try three experiments outside the main menu. Open the link online. The offline installer skips this directory.
+
+- **Still Lives** invites you to find seven tiny visitors in a painting. Drag each one out the window, or tap it and then tap Outside.
+- **Tiny Tales** offers three short, independent picture puzzles. Try the wrong answer on purpose. A mistake costs nothing.
+- **Age of Trading** gives you a river village, a caravan stop and a sailing port. Try selling immediately, waiting for demand, sending goods away or investing in tools and land. Each action advances a day. The markets are imaginary and the prices are illustrative.
+
+The first two games start fresh when reopened. Trading saves each market separately in local storage and supports one undo during play. These experimental saves are separate from the main games’ export and import. No sign-in or server is needed to keep them. When playtesting, look for hiding spots that feel unfair, jokes worth repeating and market choices where you genuinely hesitate.
